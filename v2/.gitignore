@@ -1,0 +1,13 @@
+# v2 keeps its results, figures and data tables in the repo
+!results/*.json
+!figs/*.png
+!*.npy
+!*.npz
+# manuscripts, their hand-written text and source filings stay local until publication
+paper/
+paper2/
+refs/
+manual.py
+*.bak*
+*.log
+log_*.txt
