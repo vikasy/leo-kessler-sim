@@ -95,7 +95,7 @@ out["storm"] = dict(sig_blind=sb, table={k: {f"eps{e}_t{t}": float(atrack(B, e, 
 print("storm", out["storm"]["lead_h_to_blind"])
 # ---------- 7. consequences for Part I
 S = json.load(open("results/summary.json")); p1 = {}
-for lab, key in (("0", "ops_eta0"), ("0.90", "ops_eta90"), ("0.99", "scan550_N50000"), ("0.999", "ops_eta999")):
+for lab, key in (("0", "ops_eta0"), ("0.90", "ops_eta90"), ("0.99", "scan550_N100000"), ("0.999", "ops_eta999")):
     d_ = S[key]; p1[lab] = dict(R=d_["R_eff"][0], cat_yr=d_["cat_yr"][0], runaway=d_["runaway"], n=d_["n"])
 out["part1_eta"] = p1
 kk = float(kernel.khat(np.radians(53.0), np.radians(50.0))) if True else 1.0
@@ -103,7 +103,7 @@ def aa(N1, N2, k, thick_km=30.0, sigma=np.pi * 4.0 ** 2, h=550e3):
     rr = RE + h; return np.sqrt(MU / rr) / (4 * np.pi * rr ** 2 * thick_km * 1e3) * k * N1 * N2 * sigma * YR
 out["khat_53_50"] = kk; out["khat_53_53"] = float(kernel.khat(np.radians(53.0), np.radians(53.0)))
 out["aa"] = {f"{a}_{b}": dict(unavoided_per_yr=float(aa(a, b, kk)), missed={f"{f:g}": float(aa(a, b, kk) * f) for f in (0.5, 0.1, 0.01, 0.001)}) for a, b in ((10000, 1000), (10000, 10000), (50000, 10000), (50000, 50000))}
-tgt = 0.45                                                   # catastrophic collisions per year in a 50,000-satellite shell (Part I)
+tgt = json.load(open("results/summary.json"))["scan550_N50000"]["cat_yr"][0]   # catastrophic collisions per year in a 50,000-satellite shell (Part I)
 out["aa_required"] = {}
 for (a_, b_), Mx in (((10000, 10000), 68.0), ((50000, 10000), 178.0), ((50000, 50000), 178.0)):
     f = min(1.0, tgt / aa(a_, b_, kk)); out["aa_required"][f"{a_}_{b_}"] = dict(max_missed=f, max_latency_min=float(-np.log(1 - f) * 8766.0 / (2 * Mx) * 60))

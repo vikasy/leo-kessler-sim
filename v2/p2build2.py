@@ -57,7 +57,7 @@ tb = A["storm"]["table"]; fd = lambda x: f"{x:,.0f} m" if x < 1e3 else f"{x/1e3:
 T["tW"] = dict(widths=[3000, 1500, 1500, 1500, 1860], rows=[["Object", "Density wrong by 20%", "By a factor of 2", "By a factor of 5", "Drift after 24 h, factor of 2"]] +
     [[k.replace(" (", ", ").rstrip(")"), f"{L[k]['0.2']:.0f} h", f"{L[k]['1.0']:.0f} h", f"{L[k]['4.0']:.0f} h", fd(tb[k]["eps1.0_t24"])] for k in ks_])
 fa = lambda x: f"{x:,.0f}" if x >= 10 else f"{x:.1f}" if x >= 1 else f"{x:.2f}" if x >= 0.01 else f"{x:.3f}"
-rows = [["Part I simulator, 50,000 satellites", "η = 90%", "η = 99%", "η = 99.9%", ""], ["Reproduction number R", N["R90"], N["R99"], N["R999"], ""], ["Catastrophic collisions per year", N["cat90"], N["cat99"], N["cat999"], ""],
+rows = [["Part I simulator, 100,000 satellites", "η = 90%", "η = 99%", "η = 99.9%", ""], ["Reproduction number R", N["R90"], N["R99"], N["R999"], ""], ["Catastrophic collisions per year", N["cat90"], N["cat99"], N["cat999"], ""],
         ["Two fleets in one 30 km band", "nothing avoided", "half missed", "1% missed", "0.1% missed"]]
 for k, lab in (("10000_1000", "10,000 and 1,000"), ("10000_10000", "10,000 and 10,000"), ("50000_10000", "50,000 and 10,000"), ("50000_50000", "50,000 and 50,000")):
     rows.append([lab + ": collisions per year", fa(aa[k]["unavoided_per_yr"]), fa(aa[k]["missed"]["0.5"]), fa(aa[k]["missed"]["0.01"]), fa(aa[k]["missed"]["0.001"])])

@@ -11,3 +11,4 @@ manual.py
 *.bak*
 *.log
 log_*.txt
+response/

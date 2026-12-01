@@ -13,7 +13,7 @@ def R(N, eta=0.99, p=0.95, gf=0.005, rb=2.0, pk=1.0, tau=TAU):
 def cap(Rmax=0.25, **kw): return brentq(lambda n: R(n, **kw)[0] - Rmax, 10, 5e7)
 D = {}
 # elasticities at baseline, N = 50,000
-base = dict(eta=0.99, p=0.95, gf=0.005, rb=2.0, pk=1.0, tau=TAU); N0 = 50000; R0 = R(N0, **base)[0]
+base = dict(eta=0.99, p=0.95, gf=0.005, rb=2.0, pk=1.0, tau=TAU); N0 = 100000; R0 = R(N0, **base)[0]
 def el(key, f):
     kw = dict(base); kw[key] = f(base[key], 1.01); return (np.log(R(N0, **kw)[0] / R0)) / np.log(1.01)
 D["elast"] = dict(N=float(np.log(R(N0 * 1.01, **base)[0] / R0) / np.log(1.01)), rb=el("rb", lambda x, k: x * k), tau=el("tau", lambda x, k: x * k), pk=el("pk", lambda x, k: x / k) * -1,
@@ -45,9 +45,11 @@ D["effort"] = {str(N): {nm: effort(N, w) for nm, w in (("equal", (1, 1, 1)), ("a
 alt = {}
 for h in (450, 500, 550, 600, 700):
     pts = []
-    for n in (10000, 30000, 100000):
+    for n in (30000, 50000, 100000, 300000):
         d = S.get(f"alt_h{h}_N{n}") if h != 550 else S.get(f"scan550_N{n}")
         if d and d["runaway"] == 0 and d["R_eff"][0] < 0.8: pts.append((n, d["R_eff"][0]))
+    if not pts:
+        alt[h] = dict(alpha=None, beta=None, cap=None, tau=V["derelict_alt_F110"][str(h)], npts=0); continue
     if len(pts) >= 2:
         A = np.array([[n, n * n] for n, _ in pts]) / np.array([[r] for _, r in pts]); (a, b), *_ = np.linalg.lstsq(A, np.ones(len(pts)), rcond=None); b = max(b, 0.0)
         if b == 0: a = float(np.mean([r / n for n, r in pts]))

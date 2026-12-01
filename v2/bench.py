@@ -11,7 +11,9 @@ def rho_at(h, f): return float(np.exp(np.interp(f, F, [np.interp(h, alt, np.log(
 a = RE + 550e3; Vo = np.sqrt(MU / a)
 def RN(rho_, N0, mA, sig, W=1.1, V=7500.0, CD=2.2): return 4 * np.pi * a ** 3 * Vo * rho_ * CD / (N0 * W * mA * V * sig)
 # the simulator's own fragment statistics for the reference breakup
-cfg = ks.Cfg(); rng = np.random.default_rng(1); mcrit = 8e4 * 260.0 / cfg.v_imp ** 2
+cfg = ks.Cfg(); rng = np.random.default_rng(1)
+v53 = float(ks._VREL[26, 26] * np.sqrt(MU / (RE + 550e3)))          # collision-weighted encounter speed at 53 deg
+mcrit = 8e4 * 260.0 / v53 ** 2
 n0, mA, rf = [], [], []
 for k in range(200):
     o = ks.Pop(); ks.breakup(o, cfg, rng, 550e3, np.radians(53), 270.0, 1, 0.0, mcrit)
@@ -19,7 +21,7 @@ for k in range(200):
     n0.append((o.w[:o.n][m]).sum()); mA.append(np.mean(2.2 / o.B[:o.n][m])); rf.append(np.mean(o.reff[:o.n][m]))
 N0s, mAs, rfs = float(np.mean(n0)), float(np.mean(mA)), float(np.mean(rf))
 sig_sim = np.pi * (2.0 + rfs) ** 2
-out["sim_frag"] = dict(N0=N0s, mA=mAs, r_f=rfs, sigma_f=sig_sim, mcrit=mcrit)
+out["sim_frag"] = dict(N0=N0s, mA=mAs, r_f=rfs, sigma_f=sig_sim, mcrit=mcrit, v53=v53)
 rows = {}
 for lab, f in (("F130", 130.0), ("F70", 70.0), ("F200", 200.0)):
     r_ = rho_at(550.0, f)
@@ -32,11 +34,11 @@ for k in range(100):
     q = o.a[:o.n][m] * (1 - o.e[:o.n][m]); fr.append(np.mean(q >= a - 5e3))
 out["frac_perigee_in_shell"] = float(np.mean(fr))
 try:
-    st = {N: float(np.mean([r["r_BB"] for r in json.load(open(f"results/kamstat_N{N}.json"))["runs"]])) for N in (5000, 10000)}
+    st = {N: float(np.mean([r["r_BB"] for r in json.load(open(f"results/kamstat_N{N}.json"))["runs"]])) for N in (5000, 10000, 20000)}
     out["kam_static130_threshold"] = float(1 / np.mean([st[N] / N for N in st]))
 except FileNotFoundError: pass
 S = {}
-for N in (2000, 5000, 10000, 20000):
+for N in (2000, 5000, 10000, 20000, 40000):
     try:
         R = json.load(open(f"results/kam_N{N}.json"))["runs"]
     except FileNotFoundError: continue
